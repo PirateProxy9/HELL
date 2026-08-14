@@ -254,6 +254,13 @@
         <source src="tno-midnight.mp3" type="audio/mpeg">
     </audio>
 
+    <!-- THE HIDDEN PUZZLE COMMENT (Players will find this by pressing Ctrl+U / View Page Source) -->
+    <!-- 
+    THE ESCHATOLOGICAL CHEVALIER'S FINAL DECREE:
+    The terminal sentinel yields his vow. Decode the archaic signal:
+            "VQ=="
+    -->
+
     <script>
         // --- DEV RESET ---
         document.getElementById('dev-reset').addEventListener('click', function() {
@@ -280,11 +287,6 @@
         const bgAudio = document.getElementById('bg-audio');
         const midnightOverlay = document.getElementById('midnight-overlay');
         const body = document.body;
-
-        // Inject the Base64 code into the DOM so it can be found via View Source / Inspect,
-        // but ONLY if the user is not locked out.
-        const hiddenDecree = document.createComment('\nTHE ESCHATOLOGICAL CHEVALIER\'S FINAL DECREE:\nThe terminal sentinel yields his vow. Decode the archaic signal:\nVQ==\n');
-        document.body.appendChild(hiddenDecree);
 
         function formatTime(totalSeconds) {
             let hours = Math.floor(totalSeconds / 3600);
