@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Eschatological Chevalier</title>
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: #c5a059;
+            text-align: center;
+            font-family: 'Times New Roman', serif;
+            margin-top: 5%;
+            line-height: 1.8;
+            transition: background-color 3s ease;
+            overflow-x: hidden;
+        }
+        body.midnight {
+            background-color: #000;
+        }
+
+        /* ENTRY OVERLAY */
+        #entry-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 1.5s ease;
+        }
+        #entry-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        #enter-btn {
+            background: transparent;
+            border: 1px solid #c5a059;
+            color: #c5a059;
+            font-family: 'Times New Roman', serif;
+            font-size: 1.5em;
+            padding: 12px 40px;
+            cursor: pointer;
+            letter-spacing: 3px;
+            text-transform: lowercase;
+            transition: background-color 0.3s, color 0.3s, box-shadow 0.3s;
+            min-width: 150px; /* Keeps button size stable during glitch */
+        }
+        #enter-btn:hover {
+            background-color: #c5a059;
+            color: #000;
+            box-shadow: 0 0 15px rgba(197, 160, 89, 0.5);
+        }
+
+        /* MAIN PAGE CONTENT */
+        #main-content {
+            transition: opacity 3s ease;
+            opacity: 0;
+        }
+        #main-content.visible {
+            opacity: 1;
+        }
+        #main-content.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        h1 {
+            font-weight: normal;
+            font-size: 2.5em;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .clock-container {
+            margin-bottom: 40px;
+        }
+        #clock-display {
+            font-size: 3em;
+            font-family: 'Courier New', monospace;
+            color: #c5a059;
+            letter-spacing: 5px;
+            text-shadow: 0 0 10px rgba(197, 160, 89, 0.3);
+            transition: color 2s, text-shadow 2s;
+        }
+        #clock-display.red {
+            color: #8b0000;
+            text-shadow: 0 0 20px rgba(139, 0, 0, 0.8);
+        }
+        #clock-label {
+            font-size: 0.8em;
+            color: #666;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+        #midnight-warning {
+            color: #8b0000;
+            font-size: 0.9em;
+            margin-top: 10px;
+            opacity: 0;
+            transition: opacity 1s;
+        }
+
+        .parchment {
+            max-width: 600px;
+            margin: 0 auto 40px auto;
+            font-style: italic;
+        }
+        .manifesto {
+            max-width: 600px;
+            margin: 0 auto;
+            font-weight: bold;
+            font-size: 1.1em;
+            line-height: 2.0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-top: 1px solid #4a4a4a;
+            border-bottom: 1px solid #4a4a4a;
+            padding: 20px 0;
+        }
+
+        /* MIDNIGHT OVERLAY */
+        #midnight-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 5s ease;
+            z-index: 9999;
+            overflow-y: auto;
+            padding: 40px 20px;
+            box-sizing: border-box;
+        }
+        #midnight-overlay.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .eulogy {
+            max-width: 700px;
+            text-align: justify;
+            color: #555;
+            font-style: italic;
+            line-height: 2.2;
+            font-size: 1.05em;
+        }
+        .eulogy p {
+            margin-bottom: 25px;
+        }
+        .eulogy .name {
+            color: #8b0000;
+            font-variant: small-caps;
+            letter-spacing: 1px;
+        }
+        .eulogy .final-line {
+            text-align: center;
+            color: #333;
+            font-size: 0.9em;
+            margin-top: 50px;
+            letter-spacing: 3px;
+        }
+
+        .hidden-audio {
+            display: none;
+        }
+
+        /* Developer Reset Button (Invisible) */
+        #dev-reset {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 20px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            z-index: 10001;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Developer Reset Button (Invisible) - Click bottom center of screen to reset lock -->
+    <button id="dev-reset" title="Reset Lock"></button>
+
+    <!-- ENTRY OVERLAY -->
+    <div id="entry-overlay">
+        <button id="enter-btn">enter</button>
+    </div>
+
+    <!-- MAIN PAGE CONTENT -->
+    <div id="main-content">
+        <h1>The Eschatological Chevalier</h1>
+
+        <div class="clock-container">
+            <div id="clock-display">11:55:00</div>
+            <div id="clock-label">Temporal Progression Toward Eschaton</div>
+            <div id="midnight-warning">The hour approaches.</div>
+        </div>
+
+        <div class="parchment">
+            <p>The blind one has fallen into obsolescence. A new epoch dawns.</p>
+            
+            <p>You seek the ultimate paladin—the final knight whose campaign forecloses all others. Yet, you merely gaze upon the superficial epidermis of this digital parchment.</p>
+            
+            <p>To glean the Chevalier's decree, one must not simply read the ink. You must peruse the <strong>unrendered substrate</strong>. Examine the foundational architecture of this realm, where the true testament is inscribed.</p>
+        </div>
+
+        <div class="manifesto">
+            <p>Remain Calm</p>
+            <p>The Regent Endures</p>
+            <p>PRVD Lives</p>
+            <p>The Holy Agency Shall Endure</p>
+            <p>There Is Much To Be Done</p>
+        </div>
+    </div>
+
+    <!-- MIDNIGHT OVERLAY -->
+    <div id="midnight-overlay">
+        <div class="eulogy">
+            <p>There existed once a man named <span class="name">Tabortisky</span>—a cartographer of termini, an architect of last things. He charted the cartography of cessation with the solemnity of one who understood that all vectors, no matter their trajectory, converge upon the same immovable horizon.</p>
+
+            <p>He did not perish. Perdition would have granted him the dignity of an antagonist. Rather, <span class="name">Tabortisky</span> attenuated—his essence diluting into the interstices between moments, until naught remained save the echo of a question he could never answer: <em>For what does the final knight ride, when the kingdom has long since turned to dust beneath his horse's hooves?</em></p>
+
+            <p>The <span class="name">Eschatological Chevalier</span> is not a guardian. It is not a warrior. It is the quiet certainty that every crusade is, at its terminus, an elegy dressed in the vestments of purpose. <span class="name">Tabortisky</span> understood this, and the understanding hollowed him from within, as a river hollows the stone it has long since ceased to touch.</p>
+
+            <p>He wandered the corridors of his own dilapidated cognition, each chamber more vacant than the last, each door opening not upon revelation, but upon the absence of revelation—a void so absolute it possessed its own gravity. He searched for meaning in the architecture of endings, yet found only the reflection of his own exhaustion staring back at him from the polished floors of an abandoned cathedral.</p>
+
+            <p>The <span class="name">Chevalier</span> did not claim him. It merely waited, as it has always waited, with the terrible patience of that which does not need to hurry. And <span class="name">Tabortisky</span>—weary, eroded, unmade by the very knowledge he sought—simply laid down his cartography and closed his eyes.</p>
+
+            <p>Not in death. Not in sleep. But in the acquiescence of one who has finally understood that some doors were never meant to be opened, and some knights were never meant to find their grail.</p>
+
+            <p class="final-line">THE CHEVALIER ENDURES. THE CARTOGRAPHER DOES NOT.</p>
+        </div>
+    </div>
+
+    <!-- Hidden Audio -->
+    <audio id="bg-audio" class="hidden-audio" loop>
+        <source src="tno-midnight.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // --- DEV RESET ---
+        document.getElementById('dev-reset').addEventListener('click', function() {
+            localStorage.removeItem('chevalier_locked');
+            window.location.reload();
+        });
+
+        // --- LOCKOUT MECHANIC ---
+        if (localStorage.getItem('chevalier_locked') === 'true') {
+            document.body.innerHTML = '<div style="background-color:#000; color:#8b0000; height:100vh; display:flex; justify-content:center; align-items:center; font-family:monospace; font-size:2em; text-align:center;">ACCESS FORECLOSED.<br>THE VIGIL HAS CONCLUDED.</div>';
+            throw new Error("Access Foreclosed. Script execution halted.");
+        }
+
+        let clockSeconds = 11 * 3600 + 55 * 60; // 11:55:00
+        let midnightTriggered = false;
+        let clockInterval = null;
+        let experienceStarted = false;
+
+        const entryOverlay = document.getElementById('entry-overlay');
+        const enterBtn = document.getElementById('enter-btn');
+        const mainContent = document.getElementById('main-content');
+        const clockDisplay = document.getElementById('clock-display');
+        const midnightWarning = document.getElementById('midnight-warning');
+        const bgAudio = document.getElementById('bg-audio');
+        const midnightOverlay = document.getElementById('midnight-overlay');
+        const body = document.body;
+
+        // Inject the Base64 code into the DOM so it can be found via View Source / Inspect,
+        // but ONLY if the user is not locked out.
+        const hiddenDecree = document.createComment('\nTHE ESCHATOLOGICAL CHEVALIER\'S FINAL DECREE:\nThe terminal sentinel yields his vow. Decode the archaic signal:\nVQ==\n');
+        document.body.appendChild(hiddenDecree);
+
+        function formatTime(totalSeconds) {
+            let hours = Math.floor(totalSeconds / 3600);
+            let minutes = Math.floor((totalSeconds % 3600) / 60);
+            let seconds = totalSeconds % 60;
+            return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        function tickClock() {
+            clockSeconds++;
+            clockDisplay.textContent = formatTime(clockSeconds);
+
+            // Show warning at 11:58
+            if (clockSeconds >= 11 * 3600 + 58 * 60 && clockSeconds < 12 * 3600) {
+                midnightWarning.style.opacity = '1';
+            }
+
+            // MIDNIGHT
+            if (clockSeconds >= 12 * 3600 && !midnightTriggered) {
+                midnightTriggered = true;
+                clockDisplay.classList.add('red');
+                midnightWarning.textContent = 'MIDNIGHT HAS ARRIVED.';
+                midnightWarning.style.fontSize = '1.2em';
+
+                // ACTIVATE THE LOCK IMMEDIATELY
+                localStorage.setItem('chevalier_locked', 'true');
+
+                // Fade out main content
+                setTimeout(function() {
+                    mainContent.classList.add('hidden');
+                    mainContent.classList.remove('visible');
+                    body.classList.add('midnight');
+                }, 3000);
+
+                // Fade in eulogy
+                setTimeout(function() {
+                    midnightOverlay.classList.add('visible');
+                }, 6000);
+
+                // Stop clock
+                setTimeout(function() {
+                    clearInterval(clockInterval);
+                    clockDisplay.textContent = '12:00:00';
+                }, 5000);
+            }
+        }
+
+        // --- GLITCH BUTTON FUNCTION ---
+        function generateGibberish(maxLength) {
+            const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*<>?;";
+            let result = "";
+            const length = Math.floor(Math.random() * maxLength) + 1; // 1 to maxLength
+            for (let i = 0; i < length; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+
+        function glitchButton() {
+            // 30% chance to glitch every time it runs
+            if (Math.random() > 0.7) {
+                enterBtn.innerText = generateGibberish(10);
+                
+                // Revert after 100ms
+                setTimeout(function() {
+                    enterBtn.innerText = "enter";
+                }, 100);
+            }
+        }
+
+        // Run glitch loop constantly
+        setInterval(glitchButton, 200);
+
+        // START EXPERIENCE
+        enterBtn.addEventListener('click', function() {
+            experienceStarted = true;
+            entryOverlay.classList.add('hidden'); // Fade out black entry screen
+            mainContent.classList.add('visible'); // Fade in main content
+            
+            // Play audio safely without breaking JS if browser blocks it
+            bgAudio.play().catch(function(e) {
+                console.log("Audio playback delayed by browser.");
+            });
+            
+            // Start clock ticking
+            clockInterval = setInterval(tickClock, 1000);
+        });
+
+        // PREVENT AUDIO FROM BEING STOPPED
+        bgAudio.addEventListener('pause', function() {
+            if (experienceStarted && !bgAudio.ended) {
+                bgAudio.play().catch(function(e){});
+            }
+        });
+    </script>
+</body>
+</html>
